@@ -1,49 +1,82 @@
 ---
-id: R00000000
-title: 需求标题（从任务描述提炼）
-status: 计划中
-system: BI
-module: DataEase
-category: 功能拓展与增强
-priority: 3
-commits: []
-created: 2024-01-01
+需求编号: 腾讯文档A列需求ID
+任务名称: 需求标题（从任务描述提炼）
+任务状态: 计划中
+系统: BI
+功能模块: 
+  - DataEase
+任务分类: 功能拓展与增强
+优先级: 3
+登记人: 白春礼
+登记日期: 2024-01-01
+开发跟进人: 刘兴娟
+测试跟进人: 罗春
+commit-id: []
 updated: 2026-07-09
 ---
-
-# R00000000 - 需求标题
-
-## 需求背景
-
+# 需求ID - 需求标题
+## 任务描述
 来自腾讯文档的任务描述（原文），以及补充的业务背景。
-
 - 腾讯文档行：[链接](https://docs.qq.com/sheet/DZVJ3R1JIWEJsa2JB)
 - 优先级说明：...
-
+---
+## 背景
+> **说明（Agent）**：本章节由人工编写，用于描述业务背景、问题及建设原因。Agent 仅读取，不生成、不修改此章节内容。
+为什么需要做？
+存在什么问题？
+业务背景是什么？
+---
+## 目标
+> **说明（Agent）**：本章节由人工编写，用于描述目标。Agent 仅读取，不生成、不修改此章节内容。
+本需求最终要达到什么效果？
+---
 ## 设计方案
-
-技术设计概述。
-
+总体设计。
+涉及哪些模块。
+为什么这样设计。
+如果有多种方案，请记录最终选择及原因。
 - 接口设计：见 [api.md](api.md)
-- 数据库变更：见 [db.sql](db.sql)
 - 涉及原版文件：`path/to/file.java`（标注是否侵入核心类）
-
+---
+## 数据库设计
+如有数据库修改，简要说明。
+详细sql见 [db.sql](db.sql)
+---
+## API设计
+接口说明。
+详细接口可以放：
+api.md
+---
+## 前端设计
+页面变化。
+权限控制。
+菜单调整。
+按钮控制。
+---
+## 后端设计
+新增 Service
+新增 Controller
+新增权限校验
+新增事件
+等等。
+---
 ## 实现记录
-
-- 改动文件：
-  - `path/to/file1.java`：改动说明
-  - `path/to/file2.java`：改动说明
-- 关键代码：...
-- Commits：abc1234
-
+涉及文件。
+commit-id1：
+- `path/to/file1.java`：改动说明
+- `path/to/file2.java`：改动说明
+commit-id2：
+- ...
+关键代码：（若有）...
+---
 ## 测试与验收
-
+- 单元测试：结果
 - SIT（L2）：结果
 - UAT（L6）：结果
-- 评审记录：见 [review.md](review.md)
-
+---
+## Review 记录
+- 评审记录：（若有）见 [review.md](review.md)
+---
 ## 参考资料
-
 - 腾讯文档：https://docs.qq.com/sheet/DZVJ3R1JIWEJsa2JB
-- 相关 ADR：ADR-001-xxx
-- 原版参考：~/workspace/code/references/dataease
+---

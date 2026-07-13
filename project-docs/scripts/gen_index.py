@@ -8,11 +8,12 @@ gen_index.py - 扫描 requirements/*/README.md 的 YAML frontmatter，
 
 状态分流（严格互斥）:
     已投产                              -> CHANGE_LOG.md
-    计划中 / 开发中 / SIT测试 / UAT测试  -> TODO_LIST.md
+    计划中 / 开发中 / SIT测试 / UAT测试 / 待投产 -> TODO_LIST.md
     忽略                                -> 跳过
     其它未知状态                        -> 归入 TODO_LIST 并告警
 
 自包含，无第三方依赖（内置轻量 frontmatter 解析器）。
+支持：中文键 / 英文键、标量、行内列表 [a, b]、多行块列表（- item）。
 """
 import re
 import sys
@@ -20,34 +21,89 @@ from datetime import datetime
 from pathlib import Path
 
 DONE_STATUS = {"已投产"}
-TODO_STATUS = {"计划中", "开发中", "SIT测试", "UAT测试"}
+TODO_STATUS = {"计划中", "开发中", "SIT测试", "UAT测试", "待投产"}
 SKIP_STATUS = {"忽略"}
 
 FM_RE = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
 
+# 中文键 -> 规范英文键（同时兼容英文键本身）
+KEY_MAP = {
+    "需求编号": "id", "id": "id",
+    "任务名称": "title", "title": "title",
+    "任务状态": "status", "status": "status",
+    "系统": "system", "system": "system",
+    "功能模块": "module", "module": "module",
+    "任务分类": "category", "category": "category",
+    "优先级": "priority", "priority": "priority",
+    "登记人": "registrant", "registrant": "registrant",
+    "登记日期": "register_date", "register_date": "register_date",
+    "开发跟进人": "dev_owner", "dev_owner": "dev_owner",
+    "测试跟进人": "test_owner", "test_owner": "test_owner",
+    "commit-id": "commits", "commits": "commits",
+    "关联Change": "related_changes", "related_changes": "related_changes",
+    "推断Change": "inferred_changes", "inferred_changes": "inferred_changes",
+    "投产日期": "done_date", "done_date": "done_date",
+    "updated": "updated",
+}
+
 
 def parse_frontmatter(text):
-    """轻量解析 YAML frontmatter。支持标量与行内列表 [a, b]。"""
+    """轻量解析 YAML frontmatter。
+
+    支持：
+      - 标量：key: value
+      - 行内列表：key: [a, b]
+      - 多行块列表：
+          key:
+            - a
+            - b
+    键按 KEY_MAP 归一化为规范英文键。
+    """
     m = FM_RE.match(text)
     if not m:
         return None
     data = {}
-    for line in m.group(1).splitlines():
-        line = line.rstrip()
-        if not line or line.lstrip().startswith("#"):
+    lines = m.group(1).splitlines()
+    i = 0
+    n = len(lines)
+    current_key = None  # 当前块列表所属规范键
+    while i < n:
+        raw = lines[i]
+        stripped = raw.strip()
+        i += 1
+        if not stripped or stripped.startswith("#"):
             continue
-        if ":" not in line:
+        if ":" not in stripped:
+            # 可能是块列表项（归属 current_key）
+            if current_key is not None and re.match(r"^-\s+", stripped):
+                item = stripped[1:].strip().strip("'\"")
+                if item:
+                    if not isinstance(data.get(current_key), list):
+                        data[current_key] = []
+                    data[current_key].append(item)
             continue
-        key, _, val = line.partition(":")
+        key, _, val = stripped.partition(":")
         key = key.strip()
+        canon = KEY_MAP.get(key, key)
         val = val.strip()
-        if val.startswith("[") and val.endswith("]"):
+        if val == "":
+            # 可能开启块列表，或空值
+            # 预读：下一行是否以 "- " 开头
+            if i < n and re.match(r"^\s*-\s+", lines[i]):
+                data[canon] = []
+                current_key = canon
+            else:
+                data[canon] = ""
+                current_key = None
+        elif val.startswith("[") and val.endswith("]"):
             inner = val[1:-1].strip()
-            data[key] = (
+            data[canon] = (
                 [x.strip().strip("'\"") for x in inner.split(",")] if inner else []
             )
+            current_key = None
         else:
-            data[key] = val.strip("'\"")
+            data[canon] = val.strip("'\"")
+            current_key = None
     return data
 
 
@@ -88,6 +144,14 @@ def fmt_commits(commits):
     if not commits:
         return "-"
     return ", ".join(str(c)[:7] for c in commits)
+
+
+def mod_str(r):
+    """模块字段可能是字符串或多行列表，统一为可读串。"""
+    m = r.get("module", "")
+    if isinstance(m, list):
+        return "、".join(str(x) for x in m) if m else "-"
+    return m or "-"
 
 
 def priority_key(r):
@@ -146,9 +210,9 @@ def main():
         cl_cols = [
             ("ID", lambda r: f"[{r['id']}](requirements/{r['dir']}/README.md)"),
             ("标题", lambda r: r.get("title", "")),
-            ("模块", lambda r: r.get("module", "")),
+            ("模块", lambda r: mod_str(r)),
             ("优先级", lambda r: r.get("priority", "")),
-            ("完成日期", lambda r: r.get("updated", "")),
+            ("完成日期", lambda r: r.get("done_date") or r.get("updated", "")),
             ("Commits", lambda r: fmt_commits(r.get("commits", []))),
         ]
         cl_lines.append(gen_table(done, cl_cols))
@@ -174,7 +238,7 @@ def main():
             ("ID", lambda r: f"[{r['id']}](requirements/{r['dir']}/README.md)"),
             ("标题", lambda r: r.get("title", "")),
             ("状态", lambda r: r.get("status", "")),
-            ("模块", lambda r: r.get("module", "")),
+            ("模块", lambda r: mod_str(r)),
             ("优先级", lambda r: r.get("priority", "")),
         ]
         tl_lines.append(gen_table(todo, tl_cols))

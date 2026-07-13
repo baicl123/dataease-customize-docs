@@ -1,0 +1,19 @@
+change_id,title,module,disposition,说明
+CHG-001,搭建 Spring Security 无状态 JWT 认证骨架,auth,MIGRATE-TO-AUTH,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-002-DEL,删除已失效的 FilterConfig,auth,DELETE,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-003,基于 SpEL 的资源级权限校验切面 (@RequireAuth),auth,混合,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-030,外链分享后端,share,混合,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-CFG-BUILD,构建/日志配置,infra-config,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-DB-BASELINE,Flyway 基线 schema,db-migration,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-DB-COCKPIT,cockpit_dashboard 驾驶舱仪表板表,db-migration,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-DEAD-DST-DEL,删除 sdk-common/constant/DataSourceType 死代码,sdk-common,DELETE,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-FE-009,品牌/标题/版本检测/启动注入,frontend-other,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-FE-014,构建配置与可移植性,frontend-build,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-FE-PAGINATION,通用分页组件独立 fork,frontend-modify,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SDK-GRIDDSL,SDK 通用查询 DSL,sdk-common,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SDK-INVPWD,密码失效检查 VO,sdk-api,MIGRATE-TO-AUTH,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SDK-META,SDK-api 元数据字段扩展 (description/deptName),sdk-api,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SDK-MISC,SDK common 零散扩展,sdk-common,混合,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SDK-PERMDTO,SDK-api 权限对象签名调整 (breaking),sdk-api,KEEP,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SHARE-LINK,外链分享渲染侧（观众入口 fork）,frontend-modify,混合,硬匹配未覆盖且软匹配(module)也未覆盖
+CHG-SHARE-PANEL,分享面板管理侧（生产者入口 fork）,frontend-modify,混合,硬匹配未覆盖且软匹配(module)也未覆盖
